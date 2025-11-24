@@ -1,0 +1,34 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    helm.sh/hook-weight: "1"
+  name: cert-manager
+  namespace: hke-argocd
+spec:
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hke-cert-manager
+  project: hke
+  source:
+    chart: cert-manager
+    helm:
+      valuesObject:
+        crds:
+          enabled: true
+        config:
+          apiVersion: controller.config.cert-manager.io/v1alpha1
+          kind: ControllerConfiguration
+          enableGatewayAPI: true
+        prometheus:
+          servicemonitor:
+            enabled: true
+    repoURL: https://charts.jetstack.io
+    targetRevision: 1.19.1
+  syncPolicy:
+    retry:
+      limit: 5
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

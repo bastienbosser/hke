@@ -1,0 +1,28 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    helm.sh/hook-weight: "0"
+  name: prometheus-operator-crds
+  namespace: hke-argocd
+spec:
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hke-prometheus-operator-crds
+  project: hke
+  source:
+    chart: prometheus-operator-crds
+    helm:
+      valuesObject:
+        crds:
+          annotations:
+            helm.sh/resource-policy: keep
+    repoURL: https://prometheus-community.github.io/helm-charts
+    targetRevision: 24.0.2
+  syncPolicy:
+    retry:
+      limit: 5
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

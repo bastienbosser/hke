@@ -1,0 +1,3 @@
+FROM scratch
+
+COPY ./install.yaml /install.yaml

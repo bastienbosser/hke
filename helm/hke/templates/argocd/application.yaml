@@ -1,0 +1,82 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    helm.sh/hook-weight: "5"
+  name: argocd
+  namespace: hke-argocd
+spec:
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hke-argocd
+  project: hke
+  source:
+    chart: argo-cd
+    helm:
+      valuesObject:
+        global:
+          # domain: argocd.{{ .Values.cluster.adminDomain }}
+          networkPolicy:
+            create: true
+        configs:
+          params:
+            server.insecure: "true"
+        controller:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+        dex:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+        redis:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+        server:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+          httproute:
+            enabled: true
+            hostnames:
+              - "argocd.{{ .Values.cluster.adminDomain }}"
+            parentRefs:
+              - name: admin-gateway
+                namespace: kube-system
+            rules:
+              - matches:
+                  - path:
+                      type: PathPrefix
+                      value: /
+              - backendRefs:
+                  - name: argocd-server
+                    port: 443
+        repoServer:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+        applicationSet:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+        notifications:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+    repoURL: https://argoproj.github.io/argo-helm
+    targetRevision: 9.1.3
+  syncPolicy:
+    retry:
+      limit: 5
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

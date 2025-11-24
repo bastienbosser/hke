@@ -1,0 +1,13 @@
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumLoadBalancerIPPool
+metadata:
+  annotations:
+    helm.sh/hook-weight: "-1"
+  name: admin-pool
+spec:
+  blocks:
+    - start: "172.18.0.200"
+      stop: "172.18.0.210"
+  serviceSelector:
+    matchLabels: {}

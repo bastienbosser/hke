@@ -1,0 +1,26 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hke
+  namespace: hke-argocd
+spec:
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hke-argocd
+  project: hke
+  source:
+    chart: hke
+    helm:
+      valuesObject:
+        cluster:
+          type: k3d
+          adminDomain: "admin.hke.local"
+    repoURL: docker.io/bastienbosser
+    targetRevision: 0.0.0
+  syncPolicy:
+    retry:
+      limit: 5
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

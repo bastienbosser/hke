@@ -1,0 +1,3 @@
+cluster:
+  type: k3d
+  adminDomain: admin.hke.dev
